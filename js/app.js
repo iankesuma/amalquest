@@ -485,6 +485,12 @@
       '<p class="small-note">Streak tidak dihitung mundur saat sakit, safar, atau haid.</p>' +
       '<button class="btn ' + (AQ.setting('safar') === 1 ? 'gold' : 'ghost') + '" style="margin-top:10px" onclick="AQ._toggleSafar()">' +
       (AQ.setting('safar') === 1 ? 'Safar aktif — ketuk untuk matikan' : 'Aktifkan mode safar') + '</button></div>' +
+      '<div class="card"><h3 style="font-size:16px;color:var(--navy)">Suara</h3>' +
+      '<p class="small-note">Matikan kalau app dipakai saat tenang atau sebelum tidur.</p>' +
+      '<button class="btn ' + (AQ.setting('sfx') === 0 ? 'ghost' : 'gold') + '" style="margin-top:10px" onclick="AQ._toggleSfx()">' +
+      (AQ.setting('sfx') === 0 ? 'Efek suara: mati' : 'Efek suara: nyala') + '</button>' +
+      '<button class="btn ' + (AQ.setting('tts') === 0 ? 'ghost' : 'gold') + '" style="margin-top:8px" onclick="AQ._toggleTts()">' +
+      (AQ.setting('tts') === 0 ? 'Suara narasi: mati' : 'Suara narasi: nyala') + '</button></div>' +
       '<div class="card"><h3 style="font-size:16px;color:var(--navy)">Anak</h3>' +
       m.children.map(function (ch) {
         return '<div class="li" style="margin-top:8px"><span class="e">' + (ch.id === m.active ? '✅' : '👤') + '</span>' +
@@ -506,6 +512,8 @@
   AQ._ortuOpen = function (v) { ortuOpen = v; renderOrtu(); };
   AQ._setMode = function (v) { AQ.setting('mode', v); AQ.toast('Mode verifikasi: ' + v); };
   AQ._setLimit = function (v) { AQ.setting('limit', Number(v)); AQ._lockShown = false; AQ.toast(v === '0' ? 'Tanpa batas waktu' : 'Batas ' + v + ' menit/hari'); renderOrtu(); };
+  AQ._toggleSfx = function () { AQ.setting('sfx', AQ.setting('sfx') === 0 ? 1 : 0); renderOrtu(); };
+  AQ._toggleTts = function () { AQ.setting('tts', AQ.setting('tts') === 0 ? 1 : 0); renderOrtu(); };
   AQ._toggleNoGame = function () { AQ.setting('noGame', AQ.setting('noGame') === 1 ? 0 : 1); renderOrtu(); };
   AQ.showTrade = function () {
     var t = AQ.tradeCode();
