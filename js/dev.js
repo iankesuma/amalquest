@@ -77,7 +77,26 @@
           ok('fungsi laporan ada', typeof AQ.rekap30 === 'function');
           ok('kartu termuat', (AQ.cards || []).length > 0);
 
-          var games = ['flappy', 'bersih', 'penalti', 'runner'], gi = 0;
+          // --- notifikasi: mock jembatan native, cek jadwal yang dihasilkan ---
+          var captured = null;
+          window.AQNotify = { allowed: function () { return true; }, request: function () {}, schedule: function (j) { captured = j; }, clear: function () {} };
+          AQ.scheduleNotif();
+          (function () {
+            var arr = captured ? JSON.parse(captured) : [];
+            ok('notif terjadwal >= 30', arr.length >= 30);
+            ok('notif semua masa depan', arr.every(function (x) { return x.at > Date.now(); }));
+            ok('notif urut naik', arr.every(function (x, i) { return i === 0 || x.at >= arr[i - 1].at; }));
+            ok('notif teks sholat', arr.length > 0 && /Subuh|Zuhur|Ashar|Maghrib|Isya/.test(arr[0].title));
+          })();
+          delete window.AQNotify;
+
+          // --- ayat harian & kiblat ---
+          ok('audio URL benar', AQ.audioUrl(6222) === 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/6222.mp3');
+          ok('qiblat Jakarta ~295°', Math.abs(AQ.qiblaBearing(-6.2088, 106.8456) - 295.15) < 2);
+          ok('qiblat Makassar ~292°', Math.abs(AQ.qiblaBearing(-5.1477, 119.4327) - 292.5) < 2.5);
+          AQ.ayatHariIni(function (a) {
+            ok('ayat hari ini ada', !!a && a.ar.length > 5 && a.arti.length > 5);
+            var games = ['flappy', 'bersih', 'penalti', 'runner'], gi = 0;
           (function testGame() {
             if (gi >= games.length) {
               document.title = 'TESTS ' + out.join(' | ') + ' ERRS:' + (window.__errs.join(' ; ') || 'none');
@@ -99,6 +118,7 @@
               setTimeout(testGame, 120);
             }, 800);
           })();
+          });
         });
       } catch (e) { document.title = 'TESTS ERROR ' + e.message + ' | ' + out.join(' | '); }
     }, 900);

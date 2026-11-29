@@ -1,0 +1,367 @@
+{
+ "versi": 1,
+ "jumlah": 40,
+ "catatan": "teks Qur'an + terjemahan Kemenag; perlu review",
+ "ayat": [
+  {
+   "id": "001001",
+   "surah": 1,
+   "nama": "Al-Fatihah",
+   "ayah": 1,
+   "ar": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+   "arti": "Dengan menyebut nama Allah Yang Maha Pemurah lagi Maha Penyayang.",
+   "globalAyah": 1
+  },
+  {
+   "id": "001002",
+   "surah": 1,
+   "nama": "Al-Fatihah",
+   "ayah": 2,
+   "ar": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+   "arti": "Segala puji bagi Allah, Tuhan semesta alam.",
+   "globalAyah": 2
+  },
+  {
+   "id": "001003",
+   "surah": 1,
+   "nama": "Al-Fatihah",
+   "ayah": 3,
+   "ar": "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+   "arti": "Maha Pemurah lagi Maha Penyayang.",
+   "globalAyah": 3
+  },
+  {
+   "id": "001004",
+   "surah": 1,
+   "nama": "Al-Fatihah",
+   "ayah": 4,
+   "ar": "مَٰلِكِ يَوْمِ ٱلدِّينِ",
+   "arti": "Yang menguasai di Hari Pembalasan.",
+   "globalAyah": 4
+  },
+  {
+   "id": "001005",
+   "surah": 1,
+   "nama": "Al-Fatihah",
+   "ayah": 5,
+   "ar": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+   "arti": "Hanya Engkaulah yang kami sembah, dan hanya kepada Engkaulah kami meminta pertolongan.",
+   "globalAyah": 5
+  },
+  {
+   "id": "001006",
+   "surah": 1,
+   "nama": "Al-Fatihah",
+   "ayah": 6,
+   "ar": "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ",
+   "arti": "Tunjukilah kami jalan yang lurus,",
+   "globalAyah": 6
+  },
+  {
+   "id": "001007",
+   "surah": 1,
+   "nama": "Al-Fatihah",
+   "ayah": 7,
+   "ar": "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ",
+   "arti": "(yaitu) Jalan orang-orang yang telah Engkau beri nikmat kepada mereka; bukan (jalan) mereka yang dimurkai dan bukan (pula jalan) mereka yang sesat.",
+   "globalAyah": 7
+  },
+  {
+   "id": "112001",
+   "surah": 112,
+   "nama": "Al-Ikhlas",
+   "ayah": 1,
+   "ar": "قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+   "arti": "Katakanlah: \"Dialah Allah, Yang Maha Esa.",
+   "globalAyah": 6222
+  },
+  {
+   "id": "112002",
+   "surah": 112,
+   "nama": "Al-Ikhlas",
+   "ayah": 2,
+   "ar": "ٱللَّهُ ٱلصَّمَدُ",
+   "arti": "Allah adalah Tuhan yang bergantung kepada-Nya segala sesuatu.",
+   "globalAyah": 6223
+  },
+  {
+   "id": "112003",
+   "surah": 112,
+   "nama": "Al-Ikhlas",
+   "ayah": 3,
+   "ar": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+   "arti": "Dia tiada beranak dan tidak pula diperanakkan,",
+   "globalAyah": 6224
+  },
+  {
+   "id": "112004",
+   "surah": 112,
+   "nama": "Al-Ikhlas",
+   "ayah": 4,
+   "ar": "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ",
+   "arti": "dan tidak ada seorangpun yang setara dengan Dia\".",
+   "globalAyah": 6225
+  },
+  {
+   "id": "113001",
+   "surah": 113,
+   "nama": "Al-Falaq",
+   "ayah": 1,
+   "ar": "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ",
+   "arti": "Katakanlah: \"Aku berlindung kepada Tuhan Yang Menguasai subuh,",
+   "globalAyah": 6226
+  },
+  {
+   "id": "113002",
+   "surah": 113,
+   "nama": "Al-Falaq",
+   "ayah": 2,
+   "ar": "مِن شَرِّ مَا خَلَقَ",
+   "arti": "dari kejahatan makhluk-Nya,",
+   "globalAyah": 6227
+  },
+  {
+   "id": "114001",
+   "surah": 114,
+   "nama": "An-Nas",
+   "ayah": 1,
+   "ar": "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
+   "arti": "Katakanlah: \"Aku berlindung kepada Tuhan (yang memelihara dan menguasai) manusia.",
+   "globalAyah": 6231
+  },
+  {
+   "id": "114002",
+   "surah": 114,
+   "nama": "An-Nas",
+   "ayah": 2,
+   "ar": "مَلِكِ ٱلنَّاسِ",
+   "arti": "Raja manusia.",
+   "globalAyah": 6232
+  },
+  {
+   "id": "108001",
+   "surah": 108,
+   "nama": "Al-Kausar",
+   "ayah": 1,
+   "ar": "إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ",
+   "arti": "Sesungguhnya Kami telah memberikan kepadamu nikmat yang banyak.",
+   "globalAyah": 6205
+  },
+  {
+   "id": "108002",
+   "surah": 108,
+   "nama": "Al-Kausar",
+   "ayah": 2,
+   "ar": "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ",
+   "arti": "Maka dirikanlah shalat karena Tuhanmu; dan berkorbanlah.",
+   "globalAyah": 6206
+  },
+  {
+   "id": "108003",
+   "surah": 108,
+   "nama": "Al-Kausar",
+   "ayah": 3,
+   "ar": "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ",
+   "arti": "Sesungguhnya orang-orang yang membenci kamu dialah yang terputus.",
+   "globalAyah": 6207
+  },
+  {
+   "id": "103001",
+   "surah": 103,
+   "nama": "Al-'Asr",
+   "ayah": 1,
+   "ar": "وَٱلْعَصْرِ",
+   "arti": "Demi masa.",
+   "globalAyah": 6177
+  },
+  {
+   "id": "103002",
+   "surah": 103,
+   "nama": "Al-'Asr",
+   "ayah": 2,
+   "ar": "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ",
+   "arti": "Sesungguhnya manusia itu benar-benar dalam kerugian,",
+   "globalAyah": 6178
+  },
+  {
+   "id": "103003",
+   "surah": 103,
+   "nama": "Al-'Asr",
+   "ayah": 3,
+   "ar": "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ",
+   "arti": "kecuali orang-orang yang beriman dan mengerjakan amal saleh dan nasehat menasehati supaya mentaati kebenaran dan nasehat menasehati supaya menetapi kesabaran.",
+   "globalAyah": 6179
+  },
+  {
+   "id": "105001",
+   "surah": 105,
+   "nama": "Al-Fil",
+   "ayah": 1,
+   "ar": "أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَٰبِ ٱلْفِيلِ",
+   "arti": "Apakah kamu tidak memperhatikan bagaimana Tuhanmu telah bertindak terhadap tentara bergajah?",
+   "globalAyah": 6189
+  },
+  {
+   "id": "105002",
+   "surah": 105,
+   "nama": "Al-Fil",
+   "ayah": 2,
+   "ar": "أَلَمْ يَجْعَلْ كَيْدَهُمْ فِى تَضْلِيلٍۢ",
+   "arti": "Bukankah Dia telah menjadikan tipu daya mereka (untuk menghancurkan Ka'bah) itu sia-sia?",
+   "globalAyah": 6190
+  },
+  {
+   "id": "106001",
+   "surah": 106,
+   "nama": "Quraisy",
+   "ayah": 1,
+   "ar": "لِإِيلَٰفِ قُرَيْشٍ",
+   "arti": "Karena kebiasaan orang-orang Quraisy,",
+   "globalAyah": 6194
+  },
+  {
+   "id": "106002",
+   "surah": 106,
+   "nama": "Quraisy",
+   "ayah": 2,
+   "ar": "إِۦلَٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ",
+   "arti": "(yaitu) kebiasaan mereka bepergian pada musim dingin dan musim panas.",
+   "globalAyah": 6195
+  },
+  {
+   "id": "107001",
+   "surah": 107,
+   "nama": "Al-Ma'un",
+   "ayah": 1,
+   "ar": "أَرَءَيْتَ ٱلَّذِى يُكَذِّبُ بِٱلدِّينِ",
+   "arti": "Tahukah kamu (orang) yang mendustakan agama?",
+   "globalAyah": 6198
+  },
+  {
+   "id": "107002",
+   "surah": 107,
+   "nama": "Al-Ma'un",
+   "ayah": 2,
+   "ar": "فَذَٰلِكَ ٱلَّذِى يَدُعُّ ٱلْيَتِيمَ",
+   "arti": "Itulah orang yang menghardik anak yatim,",
+   "globalAyah": 6199
+  },
+  {
+   "id": "107003",
+   "surah": 107,
+   "nama": "Al-Ma'un",
+   "ayah": 3,
+   "ar": "وَلَا يَحُضُّ عَلَىٰ طَعَامِ ٱلْمِسْكِينِ",
+   "arti": "dan tidak menganjurkan memberi makan orang miskin.",
+   "globalAyah": 6200
+  },
+  {
+   "id": "110001",
+   "surah": 110,
+   "nama": "An-Nasr",
+   "ayah": 1,
+   "ar": "إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ",
+   "arti": "Apabila telah datang pertolongan Allah dan kemenangan,",
+   "globalAyah": 6214
+  },
+  {
+   "id": "110002",
+   "surah": 110,
+   "nama": "An-Nasr",
+   "ayah": 2,
+   "ar": "وَرَأَيْتَ ٱلنَّاسَ يَدْخُلُونَ فِى دِينِ ٱللَّهِ أَفْوَاجًۭا",
+   "arti": "dan kamu lihat manusia masuk agama Allah dengan berbondong-bondong,",
+   "globalAyah": 6215
+  },
+  {
+   "id": "110003",
+   "surah": 110,
+   "nama": "An-Nasr",
+   "ayah": 3,
+   "ar": "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَٱسْتَغْفِرْهُ ۚ إِنَّهُۥ كَانَ تَوَّابًۢا",
+   "arti": "maka bertasbihlah dengan memuji Tuhanmu dan mohonlah ampun kepada-Nya. Sesungguhnya Dia adalah Maha Penerima taubat.",
+   "globalAyah": 6216
+  },
+  {
+   "id": "109001",
+   "surah": 109,
+   "nama": "Al-Kafirun",
+   "ayah": 1,
+   "ar": "قُلْ يَٰٓأَيُّهَا ٱلْكَٰفِرُونَ",
+   "arti": "Katakanlah: \"Hai orang-orang kafir,",
+   "globalAyah": 6208
+  },
+  {
+   "id": "109002",
+   "surah": 109,
+   "nama": "Al-Kafirun",
+   "ayah": 2,
+   "ar": "لَآ أَعْبُدُ مَا تَعْبُدُونَ",
+   "arti": "Aku tidak akan menyembah apa yang kamu sembah.",
+   "globalAyah": 6209
+  },
+  {
+   "id": "111001",
+   "surah": 111,
+   "nama": "Al-Lahab",
+   "ayah": 1,
+   "ar": "تَبَّتْ يَدَآ أَبِى لَهَبٍۢ وَتَبَّ",
+   "arti": "Binasalah kedua tangan Abu Lahab dan sesungguhnya dia akan binasa.",
+   "globalAyah": 6217
+  },
+  {
+   "id": "111002",
+   "surah": 111,
+   "nama": "Al-Lahab",
+   "ayah": 2,
+   "ar": "مَآ أَغْنَىٰ عَنْهُ مَالُهُۥ وَمَا كَسَبَ",
+   "arti": "Tidaklah berfaedah kepadanya harta bendanya dan apa yang ia usahakan.",
+   "globalAyah": 6218
+  },
+  {
+   "id": "093001",
+   "surah": 93,
+   "nama": "Ad-Duha",
+   "ayah": 1,
+   "ar": "وَٱلضُّحَىٰ",
+   "arti": "Demi waktu matahari sepenggalahan naik,",
+   "globalAyah": 6080
+  },
+  {
+   "id": "093002",
+   "surah": 93,
+   "nama": "Ad-Duha",
+   "ayah": 2,
+   "ar": "وَٱلَّيْلِ إِذَا سَجَىٰ",
+   "arti": "dan demi malam apabila telah sunyi (gelap),",
+   "globalAyah": 6081
+  },
+  {
+   "id": "094001",
+   "surah": 94,
+   "nama": "Asy-Syarh",
+   "ayah": 1,
+   "ar": "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ",
+   "arti": "Bukankah Kami telah melapangkan untukmu dadamu?,",
+   "globalAyah": 6091
+  },
+  {
+   "id": "094002",
+   "surah": 94,
+   "nama": "Asy-Syarh",
+   "ayah": 2,
+   "ar": "وَوَضَعْنَا عَنكَ وِزْرَكَ",
+   "arti": "dan Kami telah menghilangkan daripadamu bebanmu,",
+   "globalAyah": 6092
+  },
+  {
+   "id": "095001",
+   "surah": 95,
+   "nama": "At-Tin",
+   "ayah": 1,
+   "ar": "بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ وَٱلتِّينِ وَٱلزَّيْتُونِ",
+   "arti": "Demi (buah) Tin dan (buah) Zaitun,",
+   "globalAyah": 6099
+  }
+ ]
+}

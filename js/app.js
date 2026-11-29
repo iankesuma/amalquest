@@ -24,6 +24,7 @@
   var stack = ['home'];
   AQ.go = function (name, push) {
     if (!name) return;
+    if (AQ.stopAudio) AQ.stopAudio();
     if (AQ.child() === null && name !== 'onboard') name = 'onboard';
     var el = document.getElementById('s-' + name);
     if (!el) return;
