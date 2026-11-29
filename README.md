@@ -21,3 +21,9 @@ node sync_www.js
 Halaman QA: `?demo=1` menyemai data contoh, `?test=1` menjalankan 14 tes otomatis (judul dokumen berisi PASS/FAIL).
 
 Dokumen produk: `PLAN.md`, `ASSETS.md`, `GAMES.md`, `karakter/` (di repo lokal Documents/AmalQuest).
+
+## Konten
+
+`python tools/validasi_konten.py` — memeriksa 83 kartu + 40 ayat (teks Arab, sumber, duplikat, panjang teks)
+dan menulis `REVIEW-USTADZ.md`, checklist yang ditandatangani reviewer sebelum rilis.
+Setelah semua dicentang, set `"reviewed": true` di `data/kartu.json` dan `data/ayat.json`.
