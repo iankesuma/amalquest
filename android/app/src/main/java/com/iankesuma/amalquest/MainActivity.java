@@ -34,7 +34,7 @@ public class MainActivity extends BridgeActivity {
         if (webView == null) { goBackNative(); return; }
 
         webView.evaluateJavascript(
-            "(function(){try{return window.tqAndroidBack?window.tqAndroidBack():false;}catch(e){return false;}})()",
+            "(function(){try{return window.aqAndroidBack?window.aqAndroidBack():false;}catch(e){return false;}})()",
             value -> {
                 if (!"true".equals(value)) {
                     runOnUiThread(new Runnable() {
