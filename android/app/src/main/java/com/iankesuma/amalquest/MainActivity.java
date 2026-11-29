@@ -21,8 +21,6 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Daftarkan plugin speech recognition native (izinkan mic hanya saat tombol ditekan)
-        registerPlugin(SpeechRecognitionPlugin.class);
         super.onCreate(savedInstanceState);
         // Tidak ada permintaan izin di awal aplikasi. Izin mic & lokasi diminta on-demand.
     }
