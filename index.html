@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#FDF8EE">
+<title>AmalQuest — sahabat amal anak</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23D9A441'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="app">
+
+  <!-- ONBOARDING -->
+  <section class="screen" id="s-onboard">
+    <div class="top"><div><h1>AmalQuest</h1><div class="sub">Sahabat amal anak</div></div></div>
+    <div id="ob-body"></div>
+  </section>
+
+  <!-- HOME -->
+  <section class="screen" id="s-home">
+    <div class="top">
+      <div><h1 id="h-nama">Assalamualaikum</h1><div class="sub" id="h-tgl">—</div></div>
+      <div class="coins"><i class="coin-dot"></i><span id="h-koin">0</span></div>
+    </div>
+    <div class="hero" id="h-hero">
+      <div class="sky"></div>
+      <img id="h-sprite" alt="sahabat" src="">
+      <div class="nm" id="h-pet">—</div>
+      <div class="st" id="h-stage">telur</div>
+      <div class="bar"><i id="h-bar" style="width:0%"></i></div>
+      <div class="meta"><span id="h-xp">0 XP</span><span id="h-streak">🔥 0 hari</span></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:16px;color:var(--navy)">Sholat hari ini</h3>
+        <span class="small-note" id="h-cahaya" style="margin:0">✨ 0 cahaya</span>
+      </div>
+      <div class="plist" id="h-plist"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn alt" onclick="AQ.go('play')">🎮 Main</button>
+      <button class="btn ghost" onclick="AQ.go('quest')">📋 Misi lain</button>
+    </div>
+  </section>
+
+  <!-- QUEST -->
+  <section class="screen" id="s-quest">
+    <div class="top"><div><h1>Misi hari ini</h1><div class="sub" id="q-sub">—</div></div>
+      <div class="coins">✨ <span id="q-cahaya">0</span></div></div>
+    <div class="card"><div id="q-list"></div></div>
+    <button class="btn ghost" style="margin-top:12px" onclick="AQ.go('home')">← Kembali ke kandang</button>
+  </section>
+
+  <!-- KARTU -->
+  <section class="screen" id="s-kartu">
+    <div class="top"><div><h1>Album amal</h1><div class="sub" id="k-sub">—</div></div></div>
+    <div class="cgrid" id="k-grid"></div>
+    <div class="small-note">Kartu terbuka dari amal yang diverifikasi. Kumpulkan semuanya, tukar dengan teman.</div>
+  </section>
+
+  <!-- RAPORT -->
+  <section class="screen" id="s-raport">
+    <div class="top"><div><h1>Raport mingguan</h1><div class="sub" id="r-sub">7 hari terakhir</div></div></div>
+    <div class="card">
+      <h3 style="font-size:16px;color:var(--navy)">Sholat terverifikasi</h3>
+      <div class="week" id="r-week"></div>
+      <div class="stat" id="r-stat"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;color:var(--navy)">Sertifikat</h3>
+      <p class="small-note" style="margin-top:4px">Cetak atau simpan sertifikat bulan ini untuk dipajang.</p>
+      <button class="btn gold" style="margin-top:10px" onclick="AQ.sertifikat()">Buat sertifikat</button>
+    </div>
+    <button class="btn ghost" style="margin-top:12px" onclick="AQ.shareRaport()">Bagikan raport ke WA</button>
+  </section>
+
+  <!-- ORTU -->
+  <section class="screen" id="s-ortu">
+    <div class="top"><div><h1>Mode orang tua</h1><div class="sub">Pengaturan & data</div></div></div>
+    <div id="o-body"></div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="s-play">
+    <div class="top"><div><h1>Main sebentar</h1><div class="sub" id="p-sub">1 cahaya per permainan</div></div>
+      <div class="coins">✨ <span id="p-cahaya">0</span></div></div>
+    <div class="card"><div class="list" id="p-list"></div></div>
+    <div class="small-note">Cahaya didapat dari amal yang diverifikasi. Main game tidak menumbuhkan hewan — hanya menambah koin & gear.</div>
+  </section>
+</div>
+
+<nav id="nav">
+  <div class="in">
+    <button data-tab="home" onclick="AQ.go('home')"><span class="e">🏡</span>Kandang</button>
+    <button data-tab="quest" onclick="AQ.go('quest')"><span class="e">📋</span>Misi</button>
+    <button data-tab="kartu" onclick="AQ.go('kartu')"><span class="e">🎴</span>Album</button>
+    <button data-tab="raport" onclick="AQ.go('raport')"><span class="e">📊</span>Raport</button>
+  </div>
+</nav>
+
+<div class="sheet" id="sheet"><div class="panel" id="sheet-panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<div id="gamewrap">
+  <div class="gbar"><button onclick="AQ.Game.quit()">✕ Keluar</button><span id="g-score">0</span></div>
+  <canvas id="gcanvas"></canvas>
+</div>
+
+<script src="js/prayer.js"></script>
+<script src="js/core.js"></script>
+<script src="js/games.js"></script>
+<script src="js/app.js"></script>
+<script>if(/[?&]debug=1/.test(location.search)){setTimeout(function(){var w=[];document.querySelectorAll("body *").forEach(function(e){if(e.getBoundingClientRect().right>document.documentElement.clientWidth+1){w.push(e.tagName+"."+e.className+"|"+Math.round(e.getBoundingClientRect().right))}});document.title="SW"+document.documentElement.scrollWidth+"|CW"+document.documentElement.clientWidth+"|"+w.slice(0,8).join(" ; ")},600)}</script>
+<script>
+/* TESTS — hanya jalan dengan ?test=1 (QA otomatis, bukan produksi) */
+if(/[?&]test=1/.test(location.search)){
+  setTimeout(function(){
+    var out=[], ok=function(n,c){out.push((c?'PASS':'FAIL')+':'+n)};
+    try{
+      var AQ=window.AQ;
+      ok('child ada', !!AQ.child());
+      AQ.setting('mode','longgar');
+      var xp0=AQ.pet().xp, c0=(AQ.pet().cahayaDay===AQ.today()?AQ.pet().cahaya:0);
+      AQ.markAmal('asr',function(good,info){
+        ok('amal tercatat', !!good);
+        var xp1=AQ.pet().xp, c1=(AQ.pet().cahayaDay===AQ.today()?AQ.pet().cahaya:0);
+        ok('xp naik', xp1>xp0);
+        ok('cahaya naik', c1>=c0);
+        ok('log hari ini', !!AQ.logToday()[AQ.today()].verified.asr);
+        ok('stage map', AQ.stageOf(0)===1 && AQ.stageOf(60)===2 && AQ.stageOf(300)===3 && AQ.stageOf(900)===4);
+        ok('level map', AQ.levelOf(0)===1 && AQ.levelOf(100)===2);
+        // waktu sholat
+        var t=AQ.prayerTimes();
+        ok('waktu sholat lengkap', /^\d{2}:\d{2}$/.test(t.fajr)&&/^\d{2}:\d{2}$/.test(t.isha));
+        ok('isha setelah maghrib', t.isha.replace(':','')>t.maghrib.replace(':',''));
+        // backup roundtrip
+        AQ.backup();
+        var code=document.querySelector('#sheet-panel textarea');
+        ok('kode backup dibuat', !!code && code.value.indexOf('AQ1.')===0);
+        AQ.sheet(false);
+        ok('sprite path', AQ.spriteSrc(4).indexOf('data/sprites/')===0);
+        // smoke test mini-game flappy
+        AQ.setting('mode','longgar');
+        AQ.Game.start('flappy');
+        setTimeout(function(){
+          try{
+            var cv=document.getElementById('gcanvas');
+            var cx=cv.getContext('2d');
+            var d=cx.getImageData(0,0,Math.min(200,cv.width),Math.min(200,cv.height)).data;
+            var nonblank=0; for(var i=3;i<d.length;i+=4) if(d[i]>0) nonblank++;
+            ok('canvas game menggambar', nonblank>500);
+            ok('game overlay terbuka', document.getElementById('gamewrap').classList.contains('on'));
+            AQ.Game.quit();
+            ok('game menutup', !document.getElementById('gamewrap').classList.contains('on'));
+          }catch(e){out.push('FAIL:game '+e.message)}
+          document.title='TESTS '+out.join(' | ');
+        },700);
+      });
+    }catch(e){document.title='TESTS ERROR '+e.message+' | '+out.join(' | ')}
+  },900);
+}
+</script>
+</body>
+</html>

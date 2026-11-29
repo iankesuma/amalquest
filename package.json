@@ -1,0 +1,17 @@
+{
+  "name": "amalquest",
+  "version": "1.0.0",
+  "description": "AmalQuest \u2014 Tamagotchi islami: hewan tumbuh dari amal yang diverifikasi orang tua.",
+  "main": "sync_www.js",
+  "type": "commonjs",
+  "scripts": {
+    "sync:web": "node sync_www.js",
+    "cap:sync": "npm run sync:web && npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  }
+}

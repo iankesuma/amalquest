@@ -1,0 +1,8 @@
+{
+  "appId": "com.iankesuma.amalquest",
+  "appName": "AmalQuest",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
