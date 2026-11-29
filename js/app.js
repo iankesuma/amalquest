@@ -174,6 +174,12 @@
       var map = { senang: '😊 senang', normal: '🙂 tenang', kangen: '🥺 kangen', sedih: '😢 sedih' };
       moodEl.textContent = map[mood] || '';
     }
+    var spr = document.getElementById('h-sprite');
+    if (spr) {
+      var mm = AQ.moodOf();
+      spr.style.filter = (mm === 'sedih') ? 'grayscale(.65) brightness(.96)' : (mm === 'kangen' ? 'saturate(.55)' : 'none');
+      spr.style.opacity = (mm === 'sedih') ? '0.9' : '1';
+    }
     var hat = document.getElementById('h-hat');
     if (hat) { hat.textContent = pet.hat || ''; hat.style.opacity = pet.hat ? 1 : 0; }
     if (pet.hadiahBaru) {
@@ -209,6 +215,10 @@
     img.style.animation = 'pop .45s ease';
     AQ.sfx('pop');
     var mood = AQ.moodOf();
+    var suaraHewan = { miu: 'Meong!', guki: 'Guk guk!', buni: 'Ngik ngik!', roa: 'Aaum!', tigi: 'Aum!',
+      momu: 'Terompet!', jifa: 'Hmmm!', popo: 'Huff!', ruki: 'Yip yip!', cika: 'Hmm!', wulu: 'Mbeee!',
+      kuku: 'Tap tap!', pino: 'Wek wek!', nobi: 'Bzzz!', dori: 'Grrr!' };
+    AQ.speak(suaraHewan[AQ.child().hewan] || 'Halo!');
     AQ.speak(mood === 'sedih' ? 'Aku kangen kamu' : (mood === 'kangen' ? 'Kamu kemana saja?' : 'Assalamualaikum!'));
   };
   AQ.doCare = function (k) {

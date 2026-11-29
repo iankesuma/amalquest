@@ -83,10 +83,11 @@
           AQ.scheduleNotif();
           (function () {
             var arr = captured ? JSON.parse(captured) : [];
-            ok('notif terjadwal >= 30', arr.length >= 30);
+            ok('notif bertingkat >= 60', arr.length >= 60);
             ok('notif semua masa depan', arr.every(function (x) { return x.at > Date.now(); }));
             ok('notif urut naik', arr.every(function (x, i) { return i === 0 || x.at >= arr[i - 1].at; }));
             ok('notif teks sholat', arr.length > 0 && /Subuh|Zuhur|Ashar|Maghrib|Isya/.test(arr[0].title));
+            ok('ada pengingat tingkat 2', arr.some(function (x) { return /^Sudah /.test(x.title); }));
           })();
           delete window.AQNotify;
 

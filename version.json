@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
-  "versionCode": 6,
-  "catatan": "Ayat harian + qari audio, kompas kiblat, tes penjadwalan notifikasi (36 tes)"
+  "version": "1.2.1",
+  "versionCode": 7,
+  "catatan": "Pengingat sholat bertingkat (+25 menit), visual hewan sedih, suara hewan saat disentuh"
 }

@@ -35,6 +35,12 @@
           title: 'Waktunya ' + nama[k] + ' — ' + c.nama,
           body: hewan + ' menunggumu sholat. Buka AmalQuest, catat amalnya ya!'
         });
+        // pengingat tingkat 2: 25 menit kemudian kalau belum dicatat
+        out.push({
+          at: at + 25 * 60000,
+          title: 'Sudah ' + nama[k] + ', ' + c.nama + '?',
+          body: 'Kalau sudah, catat di AmalQuest biar ' + hewan + ' tumbuh.'
+        });
       });
     }
     try { AQNotify.schedule(JSON.stringify(out)); } catch (e) {}
