@@ -610,29 +610,13 @@
   AQ.init = function () {
     if (!AQ.setting('mode')) AQ.setting('mode', 'harian');
     if (!AQ.setting('kota')) AQ.setting('kota', 'Jakarta');
-    // dev/preview: ?demo=1 menyemai satu anak + beberapa amal (tidak dipakai di produksi)
-    if (/[?&]demo=1/.test(location.search) && !AQ.child()) {
-      var m = AQ.meta();
-      m.children.push({ id: 'demo', nama: 'Yusuf', umur: 8, hewan: 'miu', gaya: 'roblox', pin: '1234', sejak: Date.now() });
-      m.active = 'demo'; m.set = m.set || { mode: 'harian', kota: 'Jakarta' };
-      AQ.saveMeta(m);
-      AQ.save('pet', { xp: 340, level: 3, stage: 3, koin: 120, streak: 4, best: 6, lastDay: AQ.today(), cahaya: 3, cahayaDay: AQ.today(), items: [], mood: 3, hat: '', hadiahDay: '' });
-      var log = {}; var t = AQ.today();
-      var days = [AQ.addDays(t, -3), AQ.addDays(t, -2), AQ.addDays(t, -1)];
-      days.forEach(function (d) {
-        log[d] = { verified: { subuh: 1, dzuhur: 1, asr: 1, maghrib: 1, isya: 1, ayat: 1 }, pinOk: true };
-      });
-      log[t] = { verified: { subuh: 1, dzuhur: 1 }, pinOk: true };
-      AQ.save('log', log);
-      AQ.loadCards(function (cs) { AQ.save('kartu', cs.slice(0, 7).map(function (x) { return x.id; })); });
-    }
     if (AQ.child()) {
       AQ.preloadCards();
       AQ.startUsageTimer && AQ.startUsageTimer();
       setTimeout(function () { AQ.scheduleNotif && AQ.scheduleNotif(); }, 1500);
       stack = ['home'];
       var h = (location.hash || '').replace('#', '');
-      AQ.go(['home', 'quest', 'kartu', 'raport', 'play', 'toko', 'ortu'].indexOf(h) >= 0 ? h : 'home');
+      AQ.go(['home', 'quest', 'kartu', 'raport', 'play', 'toko', 'ortu', 'rawat'].indexOf(h) >= 0 ? h : 'home');
     } else AQ.go('onboard');
   };
 

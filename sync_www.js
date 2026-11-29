@@ -21,6 +21,7 @@ function copyRecursive(src, dest) {
       copyRecursive(path.join(src, child), path.join(dest, child));
     }
   } else {
+    if (path.basename(src) === 'dev.js') return;   // helper QA, jangan ikut ke APK
     fs.copyFileSync(src, dest);
   }
 }

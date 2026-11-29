@@ -374,7 +374,6 @@
     pet.koin -= c.koin;
     pet.mood = Math.min(5, (pet.mood || 3) + c.mood);
     pet.lastCare = AQ.today();
-    pet.xp += 2;                       // rawat = sayang, XP kecil (bukan tahap)
     AQ.save('pet', pet);
     AQ.sfx('pop'); AQ.speak(c.say);
     return true;
