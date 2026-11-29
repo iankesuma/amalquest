@@ -90,6 +90,7 @@
         '<button class="btn" style="margin-top:16px" onclick="AQ._obFinish()">Mulai petualangan</button></div>';
     }
   }
+  AQ._obBack = function () { if (ob.step > 1) { ob.step--; renderOnboard(); } };
   AQ._obNext = function () {
     if (ob.step === 1) {
       var n = document.getElementById('ob-nama').value.trim();
@@ -97,6 +98,7 @@
       ob.nama = n; ob.umur = Number(document.getElementById('ob-umur').value);
     }
     ob.step++; renderOnboard();
+    AQ.speak(ob.step === 2 ? 'Pilih sahabatmu' : 'Pilih gaya dan buat PIN orang tua');
   };
   AQ._obPick = function (h) { ob.hewan = h; renderOnboard(); };
   AQ._obGaya = function (g) { ob.gaya = g; renderOnboard(); };
@@ -104,7 +106,7 @@
     var pin = (document.getElementById('ob-pin').value || '1234').replace(/\D/g, '').slice(0, 4) || '1234';
     var m = AQ.meta();
     var id = 'c' + Date.now().toString(36);
-    m.children.push({ id: id, nama: ob.nama, umur: ob.umur, hewan: ob.hewan, gaya: ob.gaya, pin: pin, sejak: Date.now() });
+    m.children.push({ id: id, nama: ob.nama, umur: ob.umur, hewan: ob.hewan, gaya: ob.gaya, pin: null, sejak: Date.now() });
     m.active = id;
     m.set = m.set || {};
     if (!m.set.mode) m.set.mode = 'harian';
@@ -115,6 +117,7 @@
     AQ.save('kartu', []);
     stack = ['home'];
     AQ.preloadCards();
+    AQ.setPin(pin);
     AQ.sfx('hatch');
     AQ.speak('Assalamualaikum, ' + ob.nama);
     AQ.go('home');
@@ -164,6 +167,12 @@
     document.getElementById('h-xp').textContent = pet.xp + ' / ' + hi + ' XP';
     document.getElementById('h-streak').textContent = '🔥 ' + pet.streak + ' hari';
     document.getElementById('h-cahaya').textContent = '✨ ' + (pet.cahayaDay === today ? pet.cahaya : 0) + ' cahaya';
+    var moodEl = document.getElementById('h-mood');
+    if (moodEl) {
+      var mood = AQ.moodOf();
+      var map = { senang: '😊 senang', normal: '🙂 tenang', kangen: '🥺 kangen', sedih: '😢 sedih' };
+      moodEl.textContent = map[mood] || '';
+    }
     var hat = document.getElementById('h-hat');
     if (hat) { hat.textContent = pet.hat || ''; hat.style.opacity = pet.hat ? 1 : 0; }
     if (pet.hadiahBaru) {
@@ -171,6 +180,16 @@
       setTimeout(function () { AQ.toast('Hadiah harian: +10 koin'); AQ.sfx('coin'); }, 500);
     }
 
+    var missed = AQ.missedPrayer && AQ.missedPrayer();
+    var rb = document.getElementById('h-reminder');
+    if (rb) {
+      if (missed) {
+        var nm = { subuh: 'Subuh', dzuhur: 'Zuhur', asr: 'Ashar', maghrib: 'Maghrib', isya: 'Isya' }[missed];
+        rb.style.display = 'flex';
+        rb.innerHTML = '<span>⏰</span><span style="flex:1">Sudah lewat waktunya ' + nm + ', belum dicatat. Yuk sholat dulu.</span>' +
+          '<button class="btn small" onclick="AQ.tapAmal(\'' + missed + '\')">Catat</button>';
+      } else rb.style.display = 'none';
+    }
     var map = { subuh: t.fajr, dzuhur: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isya: t.isha };
     document.getElementById('h-plist').innerHTML = AQ.PRAYERS.map(function (p) {
       var done = !!log[today].verified[p.k];
@@ -180,6 +199,20 @@
         '<button class="go" onclick="AQ.tapAmal(\'' + p.k + '\')">' + (done ? '✓' : 'Sholat') + '</button></div>';
     }).join('');
   }
+
+  AQ.tapPet = function () {
+    var img = document.getElementById('h-sprite');
+    if (!img) return;
+    img.style.animation = 'none';
+    void img.offsetWidth;
+    img.style.animation = 'pop .45s ease';
+    AQ.sfx('pop');
+    var mood = AQ.moodOf();
+    AQ.speak(mood === 'sedih' ? 'Aku kangen kamu' : (mood === 'kangen' ? 'Kamu kemana saja?' : 'Assalamualaikum!'));
+  };
+  AQ.doCare = function (k) {
+    if (AQ.care(k)) { renderHome(); AQ.toast('Terima kasih sudah merawat!'); }
+  };
 
   AQ.tapAmal = function (k) {
     AQ.markAmal(k, function (ok, info) {
@@ -278,6 +311,39 @@
     else AQ.toast('Tidak didukung di perangkat ini');
   };
 
+  AQ.rekap30 = function () {
+    var c = AQ.child(), pet = AQ.pet(), log = AQ.data('log');
+    var days = [], total = 0, perfect = 0;
+    for (var i = 29; i >= 0; i--) {
+      var d = AQ.addDays(AQ.today(), -i), e = log[d] || {}, v = e.verified || {};
+      var n = AQ.PRAYERS.filter(function (p) { return v[p.k]; }).length;
+      days.push(n); total += n; if (n === 5) perfect++;
+    }
+    var cv = document.createElement('canvas'); cv.width = 1200; cv.height = 780;
+    var x = cv.getContext('2d');
+    x.fillStyle = '#FDF8EE'; x.fillRect(0, 0, 1200, 780);
+    x.fillStyle = '#243B6B'; x.font = 'bold 46px Baloo, sans-serif'; x.textAlign = 'center';
+    x.fillText('Rekap 30 hari — ' + c.nama, 600, 90);
+    x.font = '26px Nunito, sans-serif'; x.fillStyle = '#4E5A70';
+    x.fillText('Hewan ' + NAMA_HEWAN[c.hewan] + ' · ' + AQ.stageName[pet.stage] + ' · Lv ' + pet.level + ' · streak ' + pet.streak + ' hari', 600, 135);
+    var bw = 32, gap = 6, x0 = 600 - (days.length * (bw + gap) - gap) / 2, y0 = 420;
+    days.forEach(function (n, i) {
+      var h = 40 + n * 40;
+      x.fillStyle = n === 5 ? '#1C8A68' : (n > 0 ? '#7FC8A9' : '#EDE6D6');
+      x.fillRect(x0 + i * (bw + gap), y0 - h, bw, h);
+    });
+    x.fillStyle = '#8B95A8'; x.font = '20px Nunito, sans-serif';
+    x.fillText('0', x0 - 18, y0 + 6); x.fillText('5 sholat', x0 - 40, y0 - 210);
+    x.fillStyle = '#243B6B'; x.font = 'bold 30px Baloo, sans-serif';
+    x.fillText(total + ' sholat terverifikasi · ' + perfect + ' hari lengkap · ' + (AQ.data('kartu') || []).length + ' kartu', 600, 540);
+    x.fillStyle = '#8B95A8'; x.font = '20px Nunito, sans-serif';
+    x.fillText(new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }), 600, 600);
+    var a = document.createElement('a');
+    a.download = 'rekap-30-hari-' + c.nama.toLowerCase() + '.png';
+    a.href = cv.toDataURL('image/png'); a.click();
+    AQ.toast('Rekap diunduh');
+  };
+
   AQ.sertifikat = function () {
     var c = AQ.child(), pet = AQ.pet();
     var cv = document.createElement('canvas'); cv.width = 1200; cv.height = 850;
@@ -315,13 +381,16 @@
     document.getElementById('p-sub').textContent = 'Cahaya: ' + cahaya + ' · 1 main = 1 cahaya';
     var games = [
       { id: 'flappy', n: 'Terbang ke Masjid', e: '🕊️', d: 'Hindari awan, ambil lentera' },
-      { id: 'bersih', n: 'Bersih-bersih Kandang', e: '🧹', d: '20 detik, kumpulkan sampah' }
+      { id: 'bersih', n: 'Bersih-bersih Kandang', e: '🧹', d: '20 detik, kumpulkan sampah' },
+      { id: 'penalti', n: 'Tendangan Syukur', e: '⚽', d: '5 tendangan penalti' },
+      { id: 'runner', n: 'Lari Subuh', e: '🏃', d: 'Lompat rintangan, kumpulkan nur' }
     ];
-    document.getElementById('p-list').innerHTML = games.map(function (g) {
+    if (AQ.setting('noGame') === 1) games = [];
+    document.getElementById('p-list').innerHTML = games.length ? games.map(function (g) {
       return '<div class="li" onclick="AQ.Game.start(\'' + g.id + '\')"><span class="e">' + g.e + '</span>' +
         '<span>' + g.n + '<br><small style="color:var(--mist);font-weight:700">' + g.d + '</small></span>' +
         '<span class="r">✨1</span></div>';
-    }).join('');
+    }).join('') : '<div class="li"><span class="e">🚫</span><span>Game dimatikan orang tua.<br><small style="color:var(--mist);font-weight:700">Fokus amal dulu ya.</small></span></div>';
   }
 
   /* ================= TOKO ================= */
@@ -395,6 +464,23 @@
       '<select id="o-kota" onchange="AQ._setKota(this.value)">' +
       KOTA.map(function (k) { return '<option value="' + k.n + '"' + (kota === k.n ? ' selected' : '') + '>' + k.n + '</option>'; }).join('') +
       '</select><p class="small-note">Dihitung offline di HP, tanpa internet.</p></div>' +
+      '<div class="card"><h3 style="font-size:16px;color:var(--navy)">Pengingat sholat</h3>' +
+      '<p class="small-note">Notifikasi muncul di jam sholat, dihitung offline dari kota di atas.</p>' +
+      '<button class="btn ' + (AQ.notifAllowed() ? 'gold' : '') + '" style="margin-top:10px" onclick="AQ.requestNotif();setTimeout(function(){AQ.scheduleNotif()},800);renderOrtu()">' +
+      (AQ.notifAllowed() ? 'Pengingat aktif — perbarui jadwal' : 'Aktifkan pengingat sholat') + '</button></div>' +
+      '<div class="card"><h3 style="font-size:16px;color:var(--navy)">Batas waktu layar</h3>' +
+      '<p class="small-note">Setelah habis, app minta PIN orang tua untuk menambah waktu.</p>' +
+      '<select onchange="AQ._setLimit(this.value)">' +
+      [[0, 'Tanpa batas'], [15, '15 menit/hari'], [30, '30 menit/hari'], [45, '45 menit/hari'], [60, '60 menit/hari']]
+        .map(function (x) { return '<option value="' + x[0] + '"' + (AQ.limitMinutes() === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') +
+      '</select>' +
+      '<p class="small-note">Terpakai hari ini: ' + Math.round(AQ.usageToday() / 60) + ' menit</p></div>' +
+      '<div class="card"><h3 style="font-size:16px;color:var(--navy)">Game</h3>' +
+      '<button class="btn ' + (AQ.setting('noGame') === 1 ? 'gold' : 'ghost') + '" style="margin-top:10px" onclick="AQ._toggleNoGame()">' +
+      (AQ.setting('noGame') === 1 ? 'Game dimatikan — ketuk untuk nyalakan' : 'Matikan game (fokus amal)') + '</button></div>' +
+      '<div class="card"><h3 style="font-size:16px;color:var(--navy)">Tukar kartu</h3>' +
+      '<p class="small-note">Tukar kartu dengan teman lewat kode. Anak dapat 1 kode, temannya menempel di app masing-masing.</p>' +
+      '<button class="btn ghost" style="margin-top:10px" onclick="AQ.showTrade()">Buat / tempel kode tukar</button></div>' +
       '<div class="card"><h3 style="font-size:16px;color:var(--navy)">Mode safar / sakit</h3>' +
       '<p class="small-note">Streak tidak dihitung mundur saat sakit, safar, atau haid.</p>' +
       '<button class="btn ' + (AQ.setting('safar') === 1 ? 'gold' : 'ghost') + '" style="margin-top:10px" onclick="AQ._toggleSafar()">' +
@@ -419,13 +505,34 @@
   }
   AQ._ortuOpen = function (v) { ortuOpen = v; renderOrtu(); };
   AQ._setMode = function (v) { AQ.setting('mode', v); AQ.toast('Mode verifikasi: ' + v); };
+  AQ._setLimit = function (v) { AQ.setting('limit', Number(v)); AQ._lockShown = false; AQ.toast(v === '0' ? 'Tanpa batas waktu' : 'Batas ' + v + ' menit/hari'); renderOrtu(); };
+  AQ._toggleNoGame = function () { AQ.setting('noGame', AQ.setting('noGame') === 1 ? 0 : 1); renderOrtu(); };
+  AQ.showTrade = function () {
+    var t = AQ.tradeCode();
+    document.getElementById('sheet-panel').innerHTML =
+      '<h3>Tukar kartu</h3>' +
+      (t ? '<p class="small-note">Kode kartumu (' + AQ.esc(t.kartu) + '):</p>' +
+        '<div style="font-family:Baloo;font-size:30px;letter-spacing:6px;text-align:center;margin:10px 0">' + t.kode + '</div>' : '') +
+      '<label>Tempel kode dari teman</label>' +
+      '<input id="tradecode" type="text" placeholder="ABCD1234" style="text-transform:uppercase">' +
+      '<button class="btn" style="margin-top:12px" onclick="AQ.redeemTrade(document.getElementById(\'tradecode\').value.trim().toUpperCase());AQ.sheet(false)">Tukar</button>' +
+      '<button class="btn ghost" style="margin-top:8px" onclick="AQ.sheet(false)">Tutup</button>';
+    AQ.sheet(true);
+  };
   AQ._toggleSafar = function () {
     AQ.setting('safar', AQ.setting('safar') === 1 ? 0 : 1);
     AQ.toast(AQ.setting('safar') === 1 ? 'Mode safar aktif' : 'Mode safar mati');
     renderOrtu();
   };
-  AQ._setKota = function (v) { AQ.setting('kota', v); AQ.toast('Kota: ' + v); renderHome(); };
-  AQ._switchChild = function (id) { var m = AQ.meta(); m.active = id; AQ.saveMeta(m); renderOrtu(); renderHome(); };
+  AQ._setKota = function (v) { AQ.setting('kota', v); AQ.toast('Kota: ' + v); renderHome(); AQ.scheduleNotif && AQ.scheduleNotif(); };
+  AQ._switchChild = function (id) {
+    AQ.askPin('Ganti anak', 'Masukkan PIN orang tua', function (ok) {
+      if (!ok) return;
+      var m = AQ.meta(); m.active = id; AQ.saveMeta(m);
+      ortuOpen = false; renderHome(); AQ.go('home');
+      AQ.toast('Sekarang: ' + (AQ.child() || {}).nama);
+    });
+  };
   AQ._addChild = function () { ortuOpen = false; ob = { step: 1, nama: '', umur: 7, hewan: 'miu', gaya: 'roblox' }; AQ.go('onboard'); };
 
   AQ.backup = function () {
@@ -477,9 +584,7 @@
   AQ._savePin = function () {
     var v = (document.getElementById('newpin').value || '').replace(/\D/g, '');
     if (v.length !== 4) { AQ.toast('PIN harus 4 angka'); return; }
-    var m = AQ.meta(), c = AQ.child();
-    m.children.forEach(function (ch) { if (ch.id === c.id) ch.pin = v; });
-    AQ.saveMeta(m); AQ.sheet(false); AQ.toast('PIN diperbarui');
+    AQ.setPin(v, function () { AQ.sheet(false); AQ.toast('PIN diperbarui'); });
   };
   AQ.confirmReset = function () {
     var c = AQ.child();
@@ -511,7 +616,7 @@
       m.children.push({ id: 'demo', nama: 'Yusuf', umur: 8, hewan: 'miu', gaya: 'roblox', pin: '1234', sejak: Date.now() });
       m.active = 'demo'; m.set = m.set || { mode: 'harian', kota: 'Jakarta' };
       AQ.saveMeta(m);
-      AQ.save('pet', { xp: 340, level: 3, stage: 3, koin: 120, streak: 4, best: 6, lastDay: AQ.today(), cahaya: 3, cahayaDay: AQ.today(), items: [], mood: 'normal' });
+      AQ.save('pet', { xp: 340, level: 3, stage: 3, koin: 120, streak: 4, best: 6, lastDay: AQ.today(), cahaya: 3, cahayaDay: AQ.today(), items: [], mood: 3, hat: '', hadiahDay: '' });
       var log = {}; var t = AQ.today();
       var days = [AQ.addDays(t, -3), AQ.addDays(t, -2), AQ.addDays(t, -1)];
       days.forEach(function (d) {
@@ -523,6 +628,8 @@
     }
     if (AQ.child()) {
       AQ.preloadCards();
+      AQ.startUsageTimer && AQ.startUsageTimer();
+      setTimeout(function () { AQ.scheduleNotif && AQ.scheduleNotif(); }, 1500);
       stack = ['home'];
       var h = (location.hash || '').replace('#', '');
       AQ.go(['home', 'quest', 'kartu', 'raport', 'play', 'toko', 'ortu'].indexOf(h) >= 0 ? h : 'home');

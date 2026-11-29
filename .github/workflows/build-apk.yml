@@ -66,7 +66,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AmalQuest-v1.0.1-APK
+          name: AmalQuest-v1.1.0-APK
           path: dist-apk/*.apk
           retention-days: 14
 
@@ -74,9 +74,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: success()
         with:
-          tag_name: v1.0.1-apk
-          name: "AmalQuest v1.0.1 — toko, PIN lockout, perbaikan QA"
-          body: "Toko (topi & paket kartu), hadiah harian, mode safar, PIN lockout anti tebak, perbaikan refresh misi, notifikasi naik tahap, konfirmasi hapus data, waktu sholat akurat."
+          tag_name: v1.1.0-apk
+          name: "AmalQuest v1.1.0 — pengingat sholat, batas waktu, 4 game"
+          body: "Notifikasi waktu sholat offline (AlarmManager + boot receiver), batas waktu layar dengan PIN, 2 mini-game baru (Tendangan Syukur, Lari Subuh), rawat hewan (makan/mandi/main), tukar kartu via kode, mode tanpa game, rekap 30 hari, PIN di-hash SHA-256."
           files: dist-apk/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

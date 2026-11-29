@@ -10,6 +10,7 @@ import android.webkit.WebView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
+import android.webkit.JavascriptInterface;
 
 public class MainActivity extends BridgeActivity {
     private static final int REQ_CODE_AUDIO = 2001;
@@ -53,6 +54,11 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStart() {
         super.onStart();
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().addJavascriptInterface(new NotifyBridge(this), "AQNotify");
+            }
+        } catch (Exception ignored) { }
         try {
             WebView webView = getBridge().getWebView();
             if (webView != null) {

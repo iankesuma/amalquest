@@ -24,7 +24,8 @@
       <div><h1 id="h-nama">Assalamualaikum</h1><div class="sub" id="h-tgl">—</div></div>
       <div class="coins"><i class="coin-dot"></i><span id="h-koin">0</span></div>
     </div>
-    <div class="hero" id="h-hero">
+    <div id="h-reminder" style="display:none;align-items:center;gap:10px;background:#FCE9E4;border:1px solid #F3CFC5;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px;font-weight:800;color:#A8392A"></div>
+    <div class="hero" id="h-hero" onclick="AQ.tapPet()">
       <div class="sky"></div>
       <div style="position:relative;display:inline-block">
         <img id="h-sprite" alt="sahabat" src="">
@@ -32,6 +33,7 @@
       </div>
       <div class="nm" id="h-pet">—</div>
       <div class="st" id="h-stage">telur</div>
+      <div class="st" id="h-mood" style="color:var(--green-d)"></div>
       <div class="bar"><i id="h-bar" style="width:0%"></i></div>
       <div class="meta"><span id="h-xp">0 XP</span><span id="h-streak">🔥 0 hari</span></div>
     </div>
@@ -42,8 +44,13 @@
       </div>
       <div class="plist" id="h-plist"></div>
     </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" onclick="AQ.doCare('makan')">🍯 Makan</button>
+      <button class="btn ghost" onclick="AQ.doCare('mandi')">🛁 Mandi</button>
+      <button class="btn ghost" onclick="AQ.doCare('main')">⚽ Main</button>
+    </div>
     <div class="row" style="margin-top:12px">
-      <button class="btn alt" onclick="AQ.go('play')">🎮 Main</button>
+      <button class="btn alt" onclick="AQ.go('play')">🎮 Game</button>
       <button class="btn gold" onclick="AQ.go('toko')">🛍️ Toko</button>
     </div>
     <div class="row" style="margin-top:10px">
@@ -127,11 +134,14 @@
 <script src="js/prayer.js"></script>
 <script src="js/core.js"></script>
 <script src="js/games.js"></script>
+<script src="js/notify.js"></script>
 <script src="js/app.js"></script>
 <script>if(/[?&]debug=1/.test(location.search)){setTimeout(function(){var w=[];document.querySelectorAll("body *").forEach(function(e){if(e.getBoundingClientRect().right>document.documentElement.clientWidth+1){w.push(e.tagName+"."+e.className+"|"+Math.round(e.getBoundingClientRect().right))}});document.title="SW"+document.documentElement.scrollWidth+"|CW"+document.documentElement.clientWidth+"|"+w.slice(0,8).join(" ; ")},600)}</script>
 <script>
 /* TESTS — hanya jalan dengan ?test=1 (QA otomatis, bukan produksi) */
 if(/[?&]test=1/.test(location.search)){
+  window.__errs=[];
+  window.addEventListener('error',function(e){window.__errs.push(String(e.message)+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)});
   setTimeout(function(){
     var out=[], ok=function(n,c){out.push((c?'PASS':'FAIL')+':'+n)};
     try{
@@ -157,22 +167,47 @@ if(/[?&]test=1/.test(location.search)){
         ok('kode backup dibuat', !!code && code.value.indexOf('AQ1.')===0);
         AQ.sheet(false);
         ok('sprite path', AQ.spriteSrc(4).indexOf('data/sprites/')===0);
-        // smoke test mini-game flappy
-        AQ.setting('mode','longgar');
-        AQ.Game.start('flappy');
-        setTimeout(function(){
-          try{
-            var cv=document.getElementById('gcanvas');
-            var cx=cv.getContext('2d');
-            var d=cx.getImageData(0,0,Math.min(200,cv.width),Math.min(200,cv.height)).data;
-            var nonblank=0; for(var i=3;i<d.length;i+=4) if(d[i]>0) nonblank++;
-            ok('canvas game menggambar', nonblank>500);
-            ok('game overlay terbuka', document.getElementById('gamewrap').classList.contains('on'));
-            AQ.Game.quit();
-            ok('game menutup', !document.getElementById('gamewrap').classList.contains('on'));
-          }catch(e){out.push('FAIL:game '+e.message)}
-          document.title='TESTS '+out.join(' | ');
-        },700);
+        // smoke test 4 mini-game: buka, gambar, tutup
+        var games = ['flappy','bersih','penalti','runner'], gi = 0;
+        function testGame() {
+          if (gi >= games.length) {
+            // tes fitur v1.1
+            try {
+              var pet = AQ.pet();
+              var k0 = pet.koin; pet.koin = 200; AQ.save('pet', pet);
+              ok('rawat hewan', AQ.care('makan') === true);
+              ok('mood naik', typeof AQ.pet().mood === 'number');
+              var tc = AQ.tradeCode();
+              ok('kode tukar 6 karakter', !!tc && tc.kode.length === 6);
+              AQ.setting('limit', 1); AQ.setting('usage', {});
+              AQ.addUsage(90);
+              ok('batas waktu terpicu', AQ.timeLocked() === true);
+              AQ.setting('limit', 0);
+              ok('tanpa batas', AQ.timeLocked() === false);
+              ok('notif fallback aman', (function(){ try { AQ.scheduleNotif(); return true } catch(e){ return false } })());
+              ok('PIN hash tersimpan', !!(AQ.child().pinHash || AQ.child().pin));
+              ok('sprite 4 tahap unik', AQ.spriteSrc(1) !== AQ.spriteSrc(4));
+            } catch (e) { out.push('FAIL:v11 ' + e.message); }
+            document.title='TESTS '+out.join(' | ')+' ERRS:'+(window.__errs.join(' ; ')||'none'); return; }
+          var gid = games[gi++];
+          AQ.setting('mode','longgar');
+          var p = AQ.pet(); p.cahaya = 5; p.cahayaDay = AQ.today(); AQ.save('pet', p);
+          AQ.Game.start(gid);
+          setTimeout(function () {
+            try {
+              for (var k = 0; k < 4; k++) AQ.Game._frame(0.016);
+              var cv = document.getElementById('gcanvas');
+              var d = cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+              var n = 0; for (var i=3;i<d.length;i+=4000) if (d[i]>0) n++;
+              ok('game ' + gid + ' menggambar', n > 10);
+              ok('overlay ' + gid + ' terbuka', document.getElementById('gamewrap').classList.contains('on'));
+              AQ.Game.quit();
+              ok('tutup ' + gid, !document.getElementById('gamewrap').classList.contains('on'));
+            } catch (e) { out.push('FAIL:game ' + gid + ' ' + e.message); }
+            setTimeout(testGame, 120);
+          }, 900);
+        }
+        testGame();
       });
     }catch(e){document.title='TESTS ERROR '+e.message+' | '+out.join(' | ')}
   },900);

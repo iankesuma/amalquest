@@ -38,7 +38,7 @@
   };
 
   AQ.blankPet = function () {
-    return { xp: 0, level: 1, stage: 1, koin: 0, streak: 0, best: 0, lastDay: '', cahaya: 0, cahayaDay: '', items: [], mood: 'normal' };
+    return { xp: 0, level: 1, stage: 1, koin: 0, streak: 0, best: 0, lastDay: '', cahaya: 0, cahayaDay: '', items: [], mood: 3, hat: '', hadiahDay: '' };
   };
 
   /* ---------- tanggal ---------- */
@@ -168,10 +168,33 @@
   };
 
   /* ---------- PIN ---------- */
+  /* ---- PIN hash ---- */
+  function sha256(str) {
+    if (!window.crypto || !crypto.subtle) return Promise.resolve(null);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('aq:' + str)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  AQ.checkPin = function (input, cb) {
+    var c = AQ.child(); if (!c) return cb(false);
+    if (c.pinHash) {
+      sha256(String(input)).then(function (h) { cb(h === c.pinHash); });
+    } else {
+      cb(String(input) === String(c.pin));   // data lama (plaintext) — dimigrasi saat ganti PIN
+    }
+  };
+  AQ.setPin = function (pin, cb) {
+    sha256(String(pin)).then(function (h) {
+      var m = AQ.meta(), c = AQ.child();
+      m.children.forEach(function (ch) { if (ch.id === c.id) { ch.pinHash = h; ch.pin = null; } });
+      AQ.saveMeta(m); cb && cb(true);
+    });
+  };
+
   AQ.requirePin = function (cb) {
     var mode = AQ.setting('mode') || 'harian';
     var c = AQ.child();
-    if (!c || !c.pin) return cb(true);
+    if (!c || (!c.pin && !c.pinHash)) return cb(true);
     if (mode === 'longgar') return cb(true);
     if (mode === 'harian') {
       var log = AQ.logToday(), t = AQ.today();
@@ -213,7 +236,8 @@
       for (var i = 0; i < 4; i++) d[i].className = i < buf.length ? 'f' : '';
     }
     function check() {
-      if (buf === String(c.pin)) {
+      AQ.checkPin(buf, function (okPin) {
+      if (okPin) {
         AQ.setting('pinFail', 0); AQ.sheet(false); cb(true);
       } else {
         var f = (AQ.setting('pinFail') || 0) + 1;
@@ -227,6 +251,7 @@
         }
         buf = ''; paint(); AQ.sfx('wrong');
       }
+      });
     }
     AQ.sheet(true);
   };
@@ -284,4 +309,128 @@
     document.getElementById('sheet').className = 'sheet' + (on ? ' on' : '');
   };
   AQ.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
+})();
+
+/* ================= EXTRA: batas waktu, rawat hewan, tukar kartu ================= */
+(function () {
+  var AQ = window.AQ;
+
+  /* ---- screen time ---- */
+  AQ.usageToday = function () {
+    var t = AQ.today(), u = AQ.setting('usage') || {};
+    return u[t] || 0;   // detik
+  };
+  AQ.addUsage = function (sec) {
+    var t = AQ.today(), u = AQ.setting('usage') || {};
+    u[t] = (u[t] || 0) + sec;
+    var keys = Object.keys(u).sort();
+    while (keys.length > 14) { delete u[keys.shift()]; }
+    AQ.setting('usage', u);
+  };
+  AQ.limitMinutes = function () { var m = AQ.setting('limit'); return m === undefined ? 30 : Number(m); };
+  AQ.usageLeft = function () { return AQ.limitMinutes() * 60 - AQ.usageToday(); };
+  AQ.timeLocked = function () { return AQ.limitMinutes() > 0 && AQ.usageLeft() <= 0; };
+
+  var tick = null;
+  AQ.startUsageTimer = function () {
+    if (tick) return;
+    var last = Date.now();
+    tick = setInterval(function () {
+      var now = Date.now();
+      if (document.hidden) { last = now; return; }
+      var d = Math.round((now - last) / 1000);
+      if (d > 0 && d < 120) AQ.addUsage(d);
+      last = now;
+      if (AQ.timeLocked() && !AQ._lockShown && !document.getElementById('gamewrap').classList.contains('on')) {
+        AQ._lockShown = true;
+        AQ.timeUpGate();
+      }
+    }, 15000);
+    document.addEventListener('visibilitychange', function () { last = Date.now(); });
+  };
+  AQ.timeUpGate = function () {
+    document.getElementById('sheet-panel').innerHTML =
+      '<h3>Waktu main habis</h3><p class="small-note">Sudah ' + AQ.limitMinutes() + ' menit hari ini. ' +
+      'Istirahat dulu, main lagi besok ya.</p>' +
+      '<button class="btn" style="margin-top:12px" onclick="AQ.askPin(\'Perpanjang waktu\',\'Masukkan PIN orang tua\',function(ok){if(ok){AQ.extendTime(15);AQ.sheet(false)}})">Tambah 15 menit (PIN)</button>' +
+      '<button class="btn ghost" style="margin-top:8px" onclick="AQ.sheet(false)">Tutup</button>';
+    AQ.sheet(true);
+  };
+  AQ.extendTime = function (min) {
+    var m = AQ.limitMinutes(); AQ.setting('limit', m + min);
+    AQ._lockShown = false; AQ.toast('Batas waktu +' + min + ' menit');
+  };
+
+  /* ---- rawat hewan ---- */
+  var CARE = {
+    makan: { koin: 20, n: 'Kasih makan', e: '🍯', mood: 1, xp: 0, say: 'Nyam nyam! Terima kasih' },
+    mandi: { koin: 15, n: 'Mandikan', e: '🛁', mood: 1, say: 'Segar sekali!' },
+    main:  { koin: 0,  n: 'Ajak main', e: '⚽', mood: 1, say: 'Seru!' }
+  };
+  AQ.CARE = CARE;
+  AQ.care = function (kind) {
+    var c = CARE[kind], pet = AQ.pet();
+    if (pet.koin < c.koin) { AQ.toast('Koin belum cukup'); return false; }
+    pet.koin -= c.koin;
+    pet.mood = Math.min(5, (pet.mood || 3) + c.mood);
+    pet.lastCare = AQ.today();
+    pet.xp += 2;                       // rawat = sayang, XP kecil (bukan tahap)
+    AQ.save('pet', pet);
+    AQ.sfx('pop'); AQ.speak(c.say);
+    return true;
+  };
+  AQ.moodOf = function () {
+    var pet = AQ.pet(), t = AQ.today();
+    if (!pet.lastCare) return 'normal';
+    var d = Math.round((new Date(t) - new Date(pet.lastCare)) / 86400000);
+    if (d >= 3) return 'sedih'; if (d >= 1) return 'kangen';
+    return pet.mood >= 4 ? 'senang' : 'normal';
+  };
+
+  /* ---- tukar kartu (kode 6 huruf) ---- */
+  function b36(n) { return n.toString(36).toUpperCase(); }
+  AQ.tradeCode = function () {
+    if (!AQ.cards || !AQ.cards.length) return null;
+    var owned = AQ.data('kartu') || [];
+    var pool = owned.filter(function (id) {
+      return AQ.cards.some(function (c) { return c.id === id; });
+    });
+    if (!pool.length) return null;
+    var id = pool[Math.floor(Math.random() * pool.length)];
+    var idx = AQ.cards.map(function (c) { return c.id; }).indexOf(id);
+    if (idx < 0) return null;
+    var head = idx.toString(36).toUpperCase();
+    while (head.length < 3) head = '0' + head;
+    var tail = '';
+    for (var i = 0; i < 3; i++) tail += 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)];
+    return { kartu: id, kode: head + tail };
+  };
+  AQ.redeemTrade = function (code) {
+    code = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (code.length < 3) { AQ.toast('Kode tidak valid'); return; }
+    AQ.loadCards(function (cards) {
+      var idx = parseInt(code.slice(0, 3), 36);
+      var card = cards[idx];
+      if (!card) { AQ.toast('Kode tidak dikenal'); return; }
+      var owned = AQ.data('kartu') || [];
+      if (owned.indexOf(card.id) >= 0) { AQ.toast('Kartu ini sudah kamu punya'); return; }
+      owned.push(card.id); AQ.save('kartu', owned);
+      AQ.sfx('levelup'); AQ.toast('Dapat kartu: ' + card.judul.slice(0, 26));
+      if (AQ.afterChange) AQ.afterChange();
+    });
+  };
+
+  /* ---- pengingat sholat (dalam app) ---- */
+  AQ.missedPrayer = function () {
+    var log = AQ.logToday(), t = AQ.today(), v = (log[t].verified || {});
+    var times = AQ.prayerTimes ? AQ.prayerTimes() : null; if (!times) return null;
+    var map = { subuh: times.fajr, dzuhur: times.dhuhr, asr: times.asr, maghrib: times.maghrib, isya: times.isha };
+    var now = new Date().getHours() * 60 + new Date().getMinutes();
+    var order = ['subuh', 'dzuhur', 'asr', 'maghrib', 'isya'], out = null;
+    order.forEach(function (k) {
+      var p = map[k].split(':'), mins = +p[0] * 60 + +p[1];
+      if (!v[k] && now > mins + 30) out = k;
+    });
+    return out;
+  };
 })();

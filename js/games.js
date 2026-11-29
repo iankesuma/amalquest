@@ -40,7 +40,7 @@
     W = cvs.width; H = cvs.height;
     document.getElementById('gamewrap').classList.add('on');
     loadSprite(function () {
-      if (id === 'flappy') F.init(); else B.init();
+      GAMES[id].init();
       running = true; last = performance.now();
       raf = requestAnimationFrame(loop);
     });
@@ -50,15 +50,23 @@
   function loop(now) {
     if (!running) return;
     var dt = Math.min(40, now - last) / 1000; last = now;
-    if (cur === 'flappy') F.update(dt); else B.update(dt);
-    if (cur === 'flappy') F.draw(); else B.draw();
+    var m = GAMES[cur];
+    if (!m) return;
+    m.update(dt); m.draw();
     raf = requestAnimationFrame(loop);
   }
+
+  /* dipakai QA: jalankan satu frame tanpa requestAnimationFrame (headless hanya memanggil rAF sekali) */
+  G._frame = function (dt) {
+    if (!cur) return false;
+    var m = GAMES[cur]; if (!m) return false;
+    m.update(dt || 0.016); m.draw(); return true;
+  };
 
   G.quit = function () {
     running = false; cancelAnimationFrame(raf);
     document.getElementById('gamewrap').classList.remove('on');
-    if (cur === 'flappy') F.finish(); else B.finish();
+    if (GAMES[cur]) GAMES[cur].finish();
     cur = null;
     if (AQ.renderPlay) AQ.renderPlay();
     AQ.go('play', true);
@@ -68,10 +76,7 @@
   document.addEventListener('pointerdown', function (e) {
     if (!running) return;
     var t = e.target;
-    if (t && t.id === 'gcanvas') {
-      if (cur === 'flappy') F.tap();
-      else B.tap(e);
-    }
+    if (t && t.id === 'gcanvas' && GAMES[cur]) GAMES[cur].tap(e);
   });
 
   /* ================= FLAPPY: Terbang ke Masjid ================= */
@@ -235,4 +240,152 @@
       AQ.toast('Mantap! ' + this.got + ' sampah · +' + koin + ' koin');
     }
   };
+
+  /* ================= PENALTI: Tendangan Syukur ================= */
+  var P = {
+    shots: 0, goals: 0, phase: 'aim', t: 0, ball: null, keeperX: 0.5, target: null, done: false,
+    init: function () {
+      this.shots = 0; this.goals = 0; this.phase = 'aim'; this.t = 0; this.ball = { x: 0.5, y: 0.82, r: 0.045 }; this.keeperX = 0.5; this.target = null; this.done = false;
+      this.setScore();
+    },
+    tap: function (e) {
+      if (this.phase !== 'aim' || this.shots >= 5) return;
+      var r = cvs.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      this.target = { x: x, y: Math.min(y, 0.55) };
+      this.keeperX = 0.2 + Math.random() * 0.6;
+      this.phase = 'fly'; this.t = 0;
+      AQ.sfx('tap');
+    },
+    update: function (dt) {
+      if (this.phase === 'fly') {
+        this.t += dt;
+        var k = Math.min(1, this.t / 0.7);
+        this.ball.x = 0.5 + (this.target.x - 0.5) * k;
+        this.ball.y = 0.82 + (this.target.y - 0.82) * k;
+        if (k >= 1) {
+          this.shots++;
+          var saved = Math.abs(this.target.x - this.keeperX) < 0.11;
+          var onTarget = this.target.x > 0.18 && this.target.x < 0.82 && this.target.y < 0.55;
+          if (onTarget && !saved) { this.goals++; AQ.sfx('correct'); }
+          else if (onTarget) { AQ.sfx('wrong'); }
+          else AQ.sfx('wrong');
+          this.setScore();
+          this.phase = 'aim'; this.ball = { x: 0.5, y: 0.82, r: 0.045 };
+          if (this.shots >= 5) {
+            this.done = true;
+            var koin = this.goals * 8;
+            reward(koin);
+            AQ.toast(this.goals + ' gol · +' + koin + ' koin');
+            setTimeout(function () { if (cur === 'penalti') G.quit(); }, 950);
+          }
+        }
+      }
+    },
+    setScore: function () { var e = document.getElementById('g-score'); if (e) e.textContent = '⚽ ' + this.goals + '/' + this.shots; },
+    draw: function () {
+      ctx.fillStyle = '#DFF0E4'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#BFE0C8'; ctx.fillRect(0, H * 0.55, W, H * 0.45);
+      // gawang
+      var gx = W * 0.14, gw = W * 0.72, gy = H * 0.12, gh = H * 0.30;
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(gx, gy, gw, gh);
+      ctx.strokeStyle = '#8FBF9E'; ctx.lineWidth = 8; ctx.strokeRect(gx, gy, gw, gh);
+      ctx.strokeStyle = 'rgba(140,180,150,.5)'; ctx.lineWidth = 2;
+      for (var i = 1; i < 6; i++) {
+        ctx.beginPath(); ctx.moveTo(gx + gw / 6 * i, gy); ctx.lineTo(gx + gw / 6 * i, gy + gh); ctx.stroke();
+      }
+      for (var j = 1; j < 4; j++) {
+        ctx.beginPath(); ctx.moveTo(gx, gy + gh / 4 * j); ctx.lineTo(gx + gw, gy + gh / 4 * j); ctx.stroke();
+      }
+      // kiper
+      var kx = gx + gw * this.keeperX, ky = gy + gh * 0.55;
+      if (sprite && sprite.complete && sprite.naturalWidth) {
+        var ks = W * 0.16;
+        ctx.drawImage(sprite, kx - ks / 2, ky - ks / 2, ks, ks);
+      }
+      // bola
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#4E5A70'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(this.ball.x * W, this.ball.y * H, this.ball.r * W, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#243B6B'; ctx.font = 'bold ' + Math.round(W * 0.05) + 'px Baloo, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(this.goals + '/5', W * 0.05, H * 0.08);
+      if (this.phase === 'aim') {
+        ctx.fillStyle = 'rgba(36,59,107,.75)'; ctx.font = 'bold ' + Math.round(W * 0.038) + 'px Nunito, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText('Ketuk arah tendangan', W / 2, H * 0.95);
+      }
+    },
+    finish: function () { }
+  };
+
+  /* ================= RUNNER: Lari Subuh ================= */
+  var R = {
+    y: 0, vy: 0, ground: 0.78, obs: [], orbs: [], score: 0, lives: 3, t: 0, spawn: 0, speed: 0.35, done: false,
+    init: function () {
+      this.y = this.ground; this.vy = 0; this.obs = []; this.orbs = []; this.score = 0; this.lives = 3; this.t = 0; this.spawn = 0.8; this.speed = 0.35; this.done = false;
+      this.setScore();
+    },
+    tap: function () { if (this.y >= this.ground - 0.01 && !this.done) { this.vy = -1.9; AQ.sfx('tap'); } },
+    update: function (dt) {
+      if (this.done) return;
+      this.t += dt;
+      this.vy += 5.2 * dt;
+      this.y = Math.min(this.ground, this.y + this.vy * dt);
+      this.spawn -= dt;
+      this.speed = 0.35 + Math.min(0.35, this.t * 0.006);
+      if (this.spawn <= 0) {
+        this.spawn = 0.9 + Math.random() * 0.7;
+        if (Math.random() < 0.65) this.obs.push({ x: 1.08, w: 0.08, h: 0.12, hit: false });
+        else this.orbs.push({ x: 1.08, y: 0.52 + Math.random() * 0.12, got: false });
+      }
+      var px = 0.22;
+      for (var i = this.obs.length - 1; i >= 0; i--) {
+        var o = this.obs[i]; o.x -= this.speed * dt;
+        if (!o.hit && o.x < px + 0.06 && o.x + o.w > px - 0.06 && this.y > this.ground - 0.10) {
+          o.hit = true; this.lives--; AQ.sfx('wrong');
+          if (this.lives <= 0) return this.over();
+        }
+        if (o.x < -0.2) this.obs.splice(i, 1);
+      }
+      for (var j = this.orbs.length - 1; j >= 0; j--) {
+        var b = this.orbs[j]; b.x -= this.speed * dt;
+        if (!b.got && Math.abs(b.x - px) < 0.07 && Math.abs(b.y - this.y) < 0.10) { b.got = true; this.score++; AQ.sfx('coin'); this.setScore(); }
+        if (b.x < -0.2) this.orbs.splice(j, 1);
+      }
+      if (this.t > 60) this.over();
+    },
+    over: function () {
+      if (this.done) return;
+      this.done = true;
+      var koin = Math.round(this.score * 2 + this.t * 0.5);
+      reward(koin);
+      AQ.toast('Skor ' + this.score + ' · +' + koin + ' koin');
+      setTimeout(function () { if (cur === 'runner') G.quit(); }, 900);
+    },
+    setScore: function () { var e = document.getElementById('g-score'); if (e) e.textContent = '✨ ' + this.score + ' · ❤ ' + this.lives; },
+    draw: function () {
+      var grd = ctx.createLinearGradient(0, 0, 0, H);
+      grd.addColorStop(0, '#FCE9C8'); grd.addColorStop(1, '#FDF8EE');
+      ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#DCD0B4'; ctx.fillRect(0, H * this.ground, W, H * (1 - this.ground));
+      for (var i = 0; i < this.obs.length; i++) {
+        var o = this.obs[i];
+        ctx.fillStyle = '#8C7A5B'; roundRect(o.x * W, H * (this.ground - o.h), o.w * W, o.h * H, 10); ctx.fill();
+      }
+      for (var j = 0; j < this.orbs.length; j++) {
+        var b = this.orbs[j];
+        ctx.fillStyle = '#F2C230'; ctx.beginPath(); ctx.arc(b.x * W, b.y * H, W * 0.028, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(b.x * W - 4, b.y * H - 4, W * 0.009, 0, 7); ctx.fill();
+      }
+      if (sprite && sprite.complete && sprite.naturalWidth) {
+        var bs = W * 0.18;
+        ctx.drawImage(sprite, W * 0.22 - bs / 2, this.y * H - bs / 2, bs, bs);
+      }
+      ctx.fillStyle = '#243B6B'; ctx.font = 'bold ' + Math.round(W * 0.05) + 'px Baloo, sans-serif';
+      ctx.textAlign = 'left'; ctx.fillText(String(this.score), W * 0.05, H * 0.08);
+    },
+    finish: function () { }
+  };
+
+  var GAMES = { flappy: F, bersih: B, penalti: P, runner: R };
+
 })();
