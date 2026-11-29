@@ -26,7 +26,10 @@
     </div>
     <div class="hero" id="h-hero">
       <div class="sky"></div>
-      <img id="h-sprite" alt="sahabat" src="">
+      <div style="position:relative;display:inline-block">
+        <img id="h-sprite" alt="sahabat" src="">
+        <div id="h-hat" style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:34px;opacity:0;transition:.2s"></div>
+      </div>
       <div class="nm" id="h-pet">—</div>
       <div class="st" id="h-stage">telur</div>
       <div class="bar"><i id="h-bar" style="width:0%"></i></div>
@@ -41,7 +44,11 @@
     </div>
     <div class="row" style="margin-top:12px">
       <button class="btn alt" onclick="AQ.go('play')">🎮 Main</button>
+      <button class="btn gold" onclick="AQ.go('toko')">🛍️ Toko</button>
+    </div>
+    <div class="row" style="margin-top:10px">
       <button class="btn ghost" onclick="AQ.go('quest')">📋 Misi lain</button>
+      <button class="btn ghost" onclick="AQ.go('ortu')">👨‍👩‍👧 Orang tua</button>
     </div>
   </section>
 
@@ -80,6 +87,15 @@
   <section class="screen" id="s-ortu">
     <div class="top"><div><h1>Mode orang tua</h1><div class="sub">Pengaturan & data</div></div></div>
     <div id="o-body"></div>
+  </section>
+
+  <!-- TOKO -->
+  <section class="screen" id="s-toko">
+    <div class="top"><div><h1>Toko amal</h1><div class="sub">Belanja pakai koin dari amal</div></div>
+      <div class="coins"><i class="coin-dot"></i><span id="t-koin">0</span></div></div>
+    <div class="card"><div class="list" id="t-list"></div></div>
+    <div class="small-note">Koin didapat dari amal terverifikasi dan hadiah harian. Main game juga menambah koin, tapi tidak menumbuhkan hewan.</div>
+    <button class="btn ghost" style="margin-top:12px" onclick="AQ.go('home')">← Kembali</button>
   </section>
 
   <!-- PLAY -->

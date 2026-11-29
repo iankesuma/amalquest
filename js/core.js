@@ -101,6 +101,7 @@
       AQ.save('log', log);
 
       var pet = AQ.pet();
+      var prevStage = pet.stage;
       var xp = 0;
       AQ.PRAYERS.concat(AQ.TASKS).forEach(function (p) { if (p.k === k) xp = p.xp; });
       pet.xp += xp;
@@ -113,7 +114,8 @@
       AQ.sfx('correct');
       AQ.speak('Alhamdulillah');
       var card = AQ.maybeUnlockCard(0.3);
-      cb && cb(true, { xp: xp, card: card });
+      cb && cb(true, { xp: xp, card: card, stageUp: AQ.stageOf(pet.xp) > prevStage });
+      if (AQ.afterChange) AQ.afterChange();
     });
   };
 
@@ -140,11 +142,18 @@
   AQ.applyDay = function (pet) {
     var log = AQ.data('log');
     var t = AQ.today(), y = AQ.addDays(t, -1);
+    var safar = AQ.setting('safar') === 1;
     // streak: hari dianggap "hitung" kalau >= 4 amal terverifikasi
-    if (AQ.totalDone(t) >= 4 && pet.lastDay !== t) {
+    if (!safar && AQ.totalDone(t) >= 4 && pet.lastDay !== t) {
       pet.streak = (pet.lastDay === y) ? (pet.streak + 1) : 1;
       pet.lastDay = t;
       pet.best = Math.max(pet.best || 0, pet.streak);
+    }
+    // hadiah harian: sekali per hari, +10 koin
+    if (pet.hadiahDay !== t) {
+      pet.hadiahDay = t;
+      pet.koin = (pet.koin || 0) + 10;
+      pet.hadiahBaru = true;
     }
     pet.stage = AQ.stageOf(pet.xp);
     pet.level = AQ.levelOf(pet.xp);
@@ -177,6 +186,12 @@
 
   AQ.askPin = function (title, sub, cb) {
     var c = AQ.child(), buf = '';
+    var lock = AQ.setting('pinLock') || 0;
+    if (lock && Date.now() < lock) {
+      var sisa = Math.ceil((lock - Date.now()) / 1000);
+      AQ.toast('Terlalu banyak percobaan. Coba lagi ' + sisa + ' detik');
+      return cb(false);
+    }
     var panel = document.getElementById('sheet-panel');
     panel.innerHTML = '<h3>' + title + '</h3><p>' + sub + '</p>' +
       '<div class="pindots" id="pd"><i></i><i></i><i></i><i></i></div>' +
@@ -198,8 +213,20 @@
       for (var i = 0; i < 4; i++) d[i].className = i < buf.length ? 'f' : '';
     }
     function check() {
-      if (buf === String(c.pin)) { AQ.sheet(false); cb(true); }
-      else { buf = ''; paint(); AQ.sfx('wrong'); AQ.toast('PIN salah'); }
+      if (buf === String(c.pin)) {
+        AQ.setting('pinFail', 0); AQ.sheet(false); cb(true);
+      } else {
+        var f = (AQ.setting('pinFail') || 0) + 1;
+        AQ.setting('pinFail', f);
+        if (f >= 5) {
+          AQ.setting('pinLock', Date.now() + 60000);
+          AQ.setting('pinFail', 0);
+          AQ.toast('PIN salah 5x — tunggu 60 detik');
+        } else {
+          AQ.toast('PIN salah (' + f + '/5)');
+        }
+        buf = ''; paint(); AQ.sfx('wrong');
+      }
     }
     AQ.sheet(true);
   };
@@ -213,9 +240,13 @@
     }).catch(function () { AQ.cards = []; cb([]); });
   };
 
+  AQ.preloadCards = function () {
+    if (AQ.cards) return;
+    AQ.loadCards(function () {});
+  };
   AQ.maybeUnlockCard = function (p) {
     var owned = AQ.data('kartu') || [];
-    if (!AQ.cards || !AQ.cards.length) return null;
+    if (!AQ.cards || !AQ.cards.length) { AQ.preloadCards(); return null; }
     if (Math.random() > p) return null;
     var pool = AQ.cards.filter(function (c) { return owned.indexOf(c.id) < 0; });
     if (!pool.length) return null;

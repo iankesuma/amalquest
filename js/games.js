@@ -93,7 +93,7 @@
       if (this.spawn <= 0) {
         this.spawn = 1.35;
         var gy = 0.18 + Math.random() * 0.42;
-        this.pipes.push({ x: W + W * 0.1, gy: gy, gap: this.gap + Math.max(0, 0.1 - this.t * 0.004), coin: Math.random() < 0.6 });
+        this.pipes.push({ x: W + W * 0.1, gy: gy, gap: Math.max(0.27, this.gap - this.t * 0.004), coin: Math.random() < 0.6 });
       }
       var bx = W * 0.22, br = W * 0.075;
       for (var i = this.pipes.length - 1; i >= 0; i--) {
@@ -185,7 +185,13 @@
     update: function (dt) {
       if (this.done) return;
       this.time -= dt; this.spawn -= dt;
-      if (this.time <= 0) return this.finish();
+      this.setScore();
+      if (this.time <= 0) {
+        this.finish();
+        var self2 = this;
+        setTimeout(function () { if (cur === 'bersih') G.quit(); }, 1100);
+        return;
+      }
       if (this.spawn <= 0 && this.items.length < 8) {
         this.spawn = 0.55;
         this.items.push({ x: W * (0.1 + Math.random() * 0.8), y: H * (0.2 + Math.random() * 0.62), r: W * 0.055, gone: false, t: 0 });

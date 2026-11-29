@@ -40,8 +40,15 @@
     if (name === 'raport') renderRaport();
     if (name === 'ortu') renderOrtu();
     if (name === 'play') renderPlay();
+    if (name === 'toko') renderShop();
     if (name === 'onboard') renderOnboard();
     window.scrollTo(0, 0);
+  };
+
+  AQ.afterChange = function () {
+    if (document.getElementById('s-home').classList.contains('on')) renderHome();
+    if (document.getElementById('s-quest').classList.contains('on')) renderQuest();
+    if (document.getElementById('s-toko').classList.contains('on')) renderShop();
   };
 
   window.aqAndroidBack = function () {
@@ -107,6 +114,7 @@
     AQ.save('log', {});
     AQ.save('kartu', []);
     stack = ['home'];
+    AQ.preloadCards();
     AQ.sfx('hatch');
     AQ.speak('Assalamualaikum, ' + ob.nama);
     AQ.go('home');
@@ -156,6 +164,12 @@
     document.getElementById('h-xp').textContent = pet.xp + ' / ' + hi + ' XP';
     document.getElementById('h-streak').textContent = '🔥 ' + pet.streak + ' hari';
     document.getElementById('h-cahaya').textContent = '✨ ' + (pet.cahayaDay === today ? pet.cahaya : 0) + ' cahaya';
+    var hat = document.getElementById('h-hat');
+    if (hat) { hat.textContent = pet.hat || ''; hat.style.opacity = pet.hat ? 1 : 0; }
+    if (pet.hadiahBaru) {
+      pet.hadiahBaru = false; AQ.save('pet', pet);
+      setTimeout(function () { AQ.toast('Hadiah harian: +10 koin'); AQ.sfx('coin'); }, 500);
+    }
 
     var map = { subuh: t.fajr, dzuhur: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isya: t.isha };
     document.getElementById('h-plist').innerHTML = AQ.PRAYERS.map(function (p) {
@@ -170,11 +184,16 @@
   AQ.tapAmal = function (k) {
     AQ.markAmal(k, function (ok, info) {
       if (!ok) { if (info === 'pin') AQ.toast('Dibatalkan orang tua'); return; }
-      renderHome();
-      AQ.toast('+' + info.xp + ' XP' + (info.card ? ' · kartu baru!' : ''));
-      if (info.card) { AQ.sfx('levelup'); }
-      var pet = AQ.pet();
-      if (AQ.stageOf(pet.xp) !== pet.stage) { AQ.sfx('levelup'); AQ.toast('Tahap baru: ' + AQ.stageName[AQ.stageOf(pet.xp)]); }
+      if (info.stageUp) {
+        AQ.sfx('levelup');
+        AQ.toast('Tahap baru: ' + AQ.stageName[AQ.stageOf(AQ.pet().xp)] + '!');
+        AQ.speak('Alhamdulillah, ' + NAMA_HEWAN[AQ.child().hewan] + ' tumbuh besar');
+      } else if (info.card) {
+        AQ.sfx('levelup');
+        AQ.toast('+' + info.xp + ' XP · kartu baru!');
+      } else {
+        AQ.toast('+' + info.xp + ' XP');
+      }
     });
   };
 
@@ -305,6 +324,54 @@
     }).join('');
   }
 
+  /* ================= TOKO ================= */
+  var ITEMS = [
+    { id: 'topi', e: '🎩', n: 'Topi pesulap', harga: 60 },
+    { id: 'pita', e: '🎀', n: 'Pita gemas', harga: 50 },
+    { id: 'topi2', e: '🧢', n: 'Topi main', harga: 40 },
+    { id: 'mahkota', e: '👑', n: 'Mahkota', harga: 150 },
+    { id: 'kacamata', e: '🕶️', n: 'Kacamata', harga: 90 }
+  ];
+  function renderShop() {
+    var pet = AQ.pet();
+    var el = document.getElementById('t-list');
+    if (!el) return;
+    el.innerHTML = ITEMS.map(function (it) {
+      var owned = pet.hat === it.e;
+      return '<div class="li"><span class="e">' + it.e + '</span><span>' + it.n + '</span>' +
+        '<button class="btn small ' + (owned ? 'ghost' : 'gold') + '" onclick="AQ.buy(\'' + it.id + '\')">' +
+        (owned ? 'dipakai' : it.harga + ' koin') + '</button></div>';
+    }).join('') +
+      '<div class="li"><span class="e">🎴</span><span>Paket 3 kartu acak</span>' +
+      '<button class="btn small gold" onclick="AQ.buyPack()">300 koin</button></div>';
+    document.getElementById('t-koin').textContent = pet.koin;
+  }
+  AQ.buy = function (id) {
+    var it = ITEMS.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+    var pet = AQ.pet();
+    if (pet.koin < it.harga) { AQ.toast('Koin belum cukup — kumpulkan dari amal'); return; }
+    pet.koin -= it.harga; pet.hat = it.e;
+    AQ.save('pet', pet); AQ.sfx('coin'); AQ.toast(it.n + ' dipakai!');
+    renderShop(); renderHome();
+  };
+  AQ.buyPack = function () {
+    var pet = AQ.pet();
+    if (pet.koin < 300) { AQ.toast('Koin belum cukup (300)'); return; }
+    AQ.loadCards(function (cards) {
+      var owned = AQ.data('kartu') || [], pool = cards.filter(function (c) { return owned.indexOf(c.id) < 0; });
+      if (!pool.length) { AQ.toast('Semua kartu sudah dikumpulkan!'); return; }
+      var got = [];
+      for (var i = 0; i < 3 && pool.length; i++) {
+        var idx = Math.floor(Math.random() * pool.length);
+        got.push(pool[idx]); owned.push(pool[idx].id); pool.splice(idx, 1);
+      }
+      pet.koin -= 300; AQ.save('pet', pet); AQ.save('kartu', owned);
+      AQ.sfx('levelup'); AQ.toast('Dapat ' + got.length + ' kartu baru!');
+      renderShop(); renderHome();
+    });
+  };
+  AQ.renderShop = renderShop;
+
   /* ================= ORTU ================= */
   var ortuOpen = false;
   function renderOrtu() {
@@ -328,6 +395,10 @@
       '<select id="o-kota" onchange="AQ._setKota(this.value)">' +
       KOTA.map(function (k) { return '<option value="' + k.n + '"' + (kota === k.n ? ' selected' : '') + '>' + k.n + '</option>'; }).join('') +
       '</select><p class="small-note">Dihitung offline di HP, tanpa internet.</p></div>' +
+      '<div class="card"><h3 style="font-size:16px;color:var(--navy)">Mode safar / sakit</h3>' +
+      '<p class="small-note">Streak tidak dihitung mundur saat sakit, safar, atau haid.</p>' +
+      '<button class="btn ' + (AQ.setting('safar') === 1 ? 'gold' : 'ghost') + '" style="margin-top:10px" onclick="AQ._toggleSafar()">' +
+      (AQ.setting('safar') === 1 ? 'Safar aktif — ketuk untuk matikan' : 'Aktifkan mode safar') + '</button></div>' +
       '<div class="card"><h3 style="font-size:16px;color:var(--navy)">Anak</h3>' +
       m.children.map(function (ch) {
         return '<div class="li" style="margin-top:8px"><span class="e">' + (ch.id === m.active ? '✅' : '👤') + '</span>' +
@@ -339,11 +410,20 @@
       '<button class="btn ghost" style="margin-top:10px" onclick="AQ.backup()">Salin kode backup</button>' +
       '<button class="btn ghost" style="margin-top:8px" onclick="AQ.restorePrompt()">Pulihkan dari kode</button>' +
       '<p class="small-note">Data hanya di HP ini. Tidak ada akun, tidak ada iklan.</p></div>' +
+      '<div class="card"><h3 style="font-size:16px;color:var(--navy)">PIN orang tua</h3>' +
+      '<p class="small-note">PIN dipakai memverifikasi amal. Ganti lewat tombol di bawah.</p>' +
+      '<button class="btn ghost" style="margin-top:10px" onclick="AQ.changePinPrompt()">Ganti PIN</button></div>' +
       '<div class="card"><h3 style="font-size:16px;color:var(--navy)">Hapus data anak ini</h3>' +
-      '<button class="btn ghost" style="margin-top:10px;border-color:#F3CFC5;color:#A8392A" onclick="AQ.resetChild()">Reset ' + AQ.esc(c.nama) + '</button></div>';
+      '<p class="small-note">Data anak, hewan, dan kartu akan hilang permanen.</p>' +
+      '<button class="btn ghost" style="margin-top:10px;border-color:#F3CFC5;color:#A8392A" onclick="AQ.confirmReset()">Reset ' + AQ.esc(c.nama) + '</button></div>';
   }
   AQ._ortuOpen = function (v) { ortuOpen = v; renderOrtu(); };
   AQ._setMode = function (v) { AQ.setting('mode', v); AQ.toast('Mode verifikasi: ' + v); };
+  AQ._toggleSafar = function () {
+    AQ.setting('safar', AQ.setting('safar') === 1 ? 0 : 1);
+    AQ.toast(AQ.setting('safar') === 1 ? 'Mode safar aktif' : 'Mode safar mati');
+    renderOrtu();
+  };
   AQ._setKota = function (v) { AQ.setting('kota', v); AQ.toast('Kota: ' + v); renderHome(); };
   AQ._switchChild = function (id) { var m = AQ.meta(); m.active = id; AQ.saveMeta(m); renderOrtu(); renderHome(); };
   AQ._addChild = function () { ortuOpen = false; ob = { step: 1, nama: '', umur: 7, hewan: 'miu', gaya: 'roblox' }; AQ.go('onboard'); };
@@ -387,6 +467,28 @@
     } catch (e) { AQ.toast('Kode tidak valid'); }
   };
 
+  AQ.changePinPrompt = function () {
+    document.getElementById('sheet-panel').innerHTML =
+      '<h3>Ganti PIN</h3><p class="small-note">Masukkan PIN baru 4 angka.</p>' +
+      '<input id="newpin" type="password" inputmode="numeric" maxlength="4" style="margin-top:10px" placeholder="1234">' +
+      '<button class="btn" style="margin-top:12px" onclick="AQ._savePin()">Simpan</button>';
+    AQ.sheet(true);
+  };
+  AQ._savePin = function () {
+    var v = (document.getElementById('newpin').value || '').replace(/\D/g, '');
+    if (v.length !== 4) { AQ.toast('PIN harus 4 angka'); return; }
+    var m = AQ.meta(), c = AQ.child();
+    m.children.forEach(function (ch) { if (ch.id === c.id) ch.pin = v; });
+    AQ.saveMeta(m); AQ.sheet(false); AQ.toast('PIN diperbarui');
+  };
+  AQ.confirmReset = function () {
+    var c = AQ.child();
+    document.getElementById('sheet-panel').innerHTML =
+      '<h3>Hapus data ' + AQ.esc(c.nama) + '?</h3><p class="small-note">Tidak bisa dibatalkan. Backup dulu kalau ragu.</p>' +
+      '<button class="btn" style="margin-top:12px;background:#B8503C" onclick="AQ.resetChild()">Ya, hapus permanen</button>' +
+      '<button class="btn ghost" style="margin-top:8px" onclick="AQ.sheet(false)">Batal</button>';
+    AQ.sheet(true);
+  };
   AQ.resetChild = function () {
     var c = AQ.child(); if (!c) return;
     ['pet', 'log', 'kartu'].forEach(function (p) { localStorage.removeItem('aq_' + c.id + '_' + p); });
@@ -420,9 +522,10 @@
       AQ.loadCards(function (cs) { AQ.save('kartu', cs.slice(0, 7).map(function (x) { return x.id; })); });
     }
     if (AQ.child()) {
+      AQ.preloadCards();
       stack = ['home'];
       var h = (location.hash || '').replace('#', '');
-      AQ.go(['home', 'quest', 'kartu', 'raport', 'play', 'ortu'].indexOf(h) >= 0 ? h : 'home');
+      AQ.go(['home', 'quest', 'kartu', 'raport', 'play', 'toko', 'ortu'].indexOf(h) >= 0 ? h : 'home');
     } else AQ.go('onboard');
   };
 

@@ -66,7 +66,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AmalQuest-v1.0.0-APK
+          name: AmalQuest-v1.0.1-APK
           path: dist-apk/*.apk
           retention-days: 14
 
@@ -74,9 +74,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: success()
         with:
-          tag_name: v1.0.0-apk
-          name: "AmalQuest v1.0.0 — rilis pertama"
-          body: "Kandang hewan, misi harian sholat, verifikasi PIN orang tua, album 90 kartu, raport mingguan, piagam, dan 2 mini-game (Terbang ke Masjid, Bersih-bersih Kandang)."
+          tag_name: v1.0.1-apk
+          name: "AmalQuest v1.0.1 — toko, PIN lockout, perbaikan QA"
+          body: "Toko (topi & paket kartu), hadiah harian, mode safar, PIN lockout anti tebak, perbaikan refresh misi, notifikasi naik tahap, konfirmasi hapus data, waktu sholat akurat."
           files: dist-apk/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
